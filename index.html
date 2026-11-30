@@ -5,12 +5,37 @@
 <title>FaceQuest — Xác thực khuôn mặt</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b1020;color:#edf2ff;font-family:system-ui,Segoe UI,sans-serif;background-image:radial-gradient(ellipse at 15% 0,#24345e,transparent 50%)}header,main{max-width:1050px;margin:auto;padding:22px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #293650}.logo{font-weight:900;letter-spacing:.6px}.logo span{color:#7de5c4}.chip{border:1px solid #354664;color:#b5c7e3;border-radius:99px;padding:8px 12px;font-size:13px}.intro{padding:28px 0}.eyebrow{color:#7de5c4;font-weight:800;letter-spacing:2px;font-size:12px}h1{font-size:clamp(28px,4vw,42px);margin:8px 0 10px}p{color:#afbed5;line-height:1.65}.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:20px}.panel{background:#121c31;border:1px solid #2a3b57;border-radius:20px;padding:22px}.panel h2{margin-top:0}.videoWrap{background:#060a13;border-radius:15px;overflow:hidden;position:relative;min-height:300px;display:flex;align-items:center;justify-content:center;border:1px solid #293650}video{width:100%;max-height:420px;display:none;transform:scaleX(-1)}.placeholder{color:#91a4c0;padding:40px;text-align:center}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}button{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:750;cursor:pointer}button.primary{background:#7de5c4;color:#08251d}button.secondary{background:#22334f;color:#e8efff;border:1px solid #344966}button.danger{background:#3c2330;color:#ffc3ce;border:1px solid #714150}button:disabled{opacity:.45;cursor:not-allowed}.notice{padding:14px;border-radius:13px;background:#192943;color:#b9cbe5;font-size:14px;margin-top:14px}.status{padding:14px;border-radius:13px;background:#192943;margin-top:14px;display:none;line-height:1.6}.status.good{display:block;background:#12362e;border:1px solid #286954}.status.bad{display:block;background:#3a202b;border:1px solid #7b4052}.status.info{display:block;background:#192943;border:1px solid #344966}.list{padding-left:20px;color:#b9cbe5;line-height:1.8}.game{display:none;margin-top:20px}.game.active{display:block}.gameboard{padding:18px;background:#192943;border-radius:14px}.score{font-size:28px;color:#7de5c4;font-weight:900}.small{font-size:13px;color:#93a7c4}.field{width:100%;padding:12px;border-radius:10px;border:1px solid #344966;background:#0d1728;color:white;margin:8px 0}.footer{font-size:12px;color:#8295b1;margin-top:18px}@media(max-width:750px){.grid{grid-template-columns:1fr}header,main{padding:16px}.videoWrap{min-height:220px}}
+
+.gameHub{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.gameCard{background:linear-gradient(145deg,#1a2b47,#111a2c);border:1px solid #344966;border-radius:16px;padding:18px;display:flex;flex-direction:column}
+.gameCard h3{margin:0 0 8px;color:#7de5c4}.gameCard p{flex:1}
+.gameTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.choice{display:block;width:100%;text-align:left;margin:8px 0;background:#22334f;color:#e8efff;border:1px solid #344966;border-radius:12px;padding:13px;cursor:pointer}
+.choice:hover{border-color:#7de5c4}.choice:disabled{opacity:.8;cursor:default}
+
+/* Access lockdown before face verification */
+body.locked{overflow-x:hidden;overflow-y:auto;min-height:100vh}
+body.locked main{min-height:calc(100vh - 80px)}
+body.locked #game,body.locked #references,body.locked .footer{display:none!important}
+body.locked .grid>section{width:100%;}
+body.locked .videoWrap{min-height:clamp(180px,35vh,300px)}
+body.locked .actions button{min-height:48px}
+body.locked .grid{grid-template-columns:minmax(0,1fr);max-width:900px;margin:auto}
+body.locked .grid aside{display:none}
+body.locked .intro{text-align:center;padding:24px 0 16px}
+body.locked #authLockBanner{display:block}
+#authLockBanner{display:none;background:#3b2531;border:1px solid #915268;color:#ffd7df;border-radius:16px;padding:16px;margin:0 0 18px;text-align:center;font-weight:800}
+body.unlocked #authLockBanner{display:none}
+body.unlocked .grid{grid-template-columns:1.25fr .75fr}
+body.unlocked .grid aside{display:block}
+@media(max-width:750px){body.unlocked .grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header><div class="logo">🔐 <span>FACEQUEST</span></div><div class="chip">Face verification</div></header>
+<header><div class="logo">🔐 <span>FACEQUEST</span></div><div class="chip">Face verification demo</div></header>
 <main>
 <div class="intro"><div class="eyebrow">IDENTITY PRACTICE LAB</div><h1>Đăng nhập trò chơi bằng khuôn mặt</h1><p>Đăng ký khuôn mặt trên thiết bị này, sau đó thử xác thực để mở mini-game. Demo sử dụng nhận diện khuôn mặt trên trình duyệt.</p></div>
+<div id="authLockBanner">🔒 FaceQuest đang khóa. Hãy đăng ký và xác thực khuôn mặt để tiếp tục. Trang sẽ không cho cuộn đến nội dung trò chơi trước khi xác thực.</div>
 <div class="grid">
 <section class="panel">
 <h2>📷 Camera xác thực</h2>
@@ -19,27 +44,107 @@
 <div id="status" class="status"></div>
 <div class="notice"><strong>Quy trình:</strong> đăng ký khuôn mặt một lần trên trình duyệt này, rồi xác thực trước khi vào trò chơi.</div>
 </section>
-<aside class="panel"><h2> Hồ sơ xác thực</h2><div id="profile">Chưa có khuôn mặt đăng ký trên thiết bị này.</div><div class="actions"><button class="danger" id="delete">Xóa dữ liệu khuôn mặt đã đăng ký</button></div><hr style="border-color:#293650;margin:20px 0"><h3>Demo hoạt động thế nào?</h3><ul class="list"><li>Camera tìm khuôn mặt và tạo vector đặc trưng.</li><li>Đối chiếu vector mới với dữ liệu đã đăng ký.</li><li>Đạt ngưỡng tương đồng thì mở mini-game.</li></ul><p class="small">Dữ liệu mẫu được lưu trong localStorage của trình duyệt, không gửi lên máy chủ trong demo này.</p></aside>
+<aside class="panel"><h2>🛡️ Hồ sơ xác thực</h2><div id="profile">Chưa có khuôn mặt đăng ký trên thiết bị này.</div><div class="actions"><button class="danger" id="delete">Xóa dữ liệu khuôn mặt đã đăng ký</button></div><hr style="border-color:#293650;margin:20px 0"><h3>Demo hoạt động thế nào?</h3><ul class="list"><li>Camera tìm khuôn mặt và tạo vector đặc trưng.</li><li>Đối chiếu vector mới với dữ liệu đã đăng ký.</li><li>Đạt ngưỡng tương đồng thì mở mini-game.</li></ul><p class="small">Dữ liệu mẫu được lưu trong localStorage của trình duyệt, không gửi lên máy chủ trong demo này.</p></aside>
 </div>
-<section class="panel game" id="game"><h2>🎮 Mini-game: Chọn hành động an toàn</h2><p>Đã mở quyền truy cập demo! Hãy xử lý tình huống này:</p><div class="gameboard"><p><strong>Người lạ nhắn tin yêu cầu bạn gửi mã OTP để “xác minh tài khoản”. Bạn làm gì?</strong></p><button class="secondary answer" data-correct="0">Gửi OTP để họ kiểm tra</button><button class="secondary answer" data-correct="1">Không chia sẻ OTP, kiểm tra qua kênh chính thức</button><button class="secondary answer" data-correct="0">Gửi ảnh chụp màn hình mã</button><p id="gameResult"></p><div class="score" id="gameScore"></div></div></section>
+<section class="panel game" id="game">
+<h2>🎮 FACEQUEST — Trung tâm nhiệm vụ</h2>
+<p>Mỗi mini-game là chuỗi tình huống thực tế. Hãy nhận diện dấu hiệu rủi ro, chọn cách xử lý và đọc phản hồi để học kỹ năng an toàn số. Mỗi lựa chọn đúng được 100 điểm.</p>
+<div class="notice" id="authGateNotice">🔒 Khu trò chơi đang khóa. Vui lòng xác thực khuôn mặt thành công để mở khóa.</div>
+<div class="gameHub" id="gameHub">
+<div class="gameCard"><h3>🎯 Phishing Hunter</h3><p>Phát hiện tin nhắn, email và đường link đáng ngờ.</p><button class="primary launchGame" data-game="phishing">Chơi ngay</button></div>
+<div class="gameCard"><h3>🔐 Password Fortress</h3><p>Nhận biết mật khẩu mạnh và cách bảo vệ tài khoản.</p><button class="primary launchGame" data-game="password">Chơi ngay</button></div>
+<div class="gameCard"><h3>🕵️ Digital Detective</h3><p>Phân loại thông tin cá nhân cần được bảo vệ.</p><button class="primary launchGame" data-game="privacy">Chơi ngay</button></div>
+<div class="gameCard"><h3>📲 OTP Guardian</h3><p>Ứng phó với yêu cầu mã OTP đáng ngờ.</p><button class="primary launchGame" data-game="otp">Chơi ngay</button></div>
+<div class="gameCard"><h3>🚪 Cyber Escape</h3><p>Vượt qua các câu đố để thoát khỏi phòng ảo.</p><button class="primary launchGame" data-game="escape">Chơi ngay</button></div>
+</div>
+<div class="gameboard" id="gameArea" style="display:none;margin-top:18px">
+<div class="gameTop"><button class="secondary" id="backHub">← Danh sách trò chơi</button><span class="small" id="gameProgress"></span></div>
+<h3 id="gameTitle"></h3><div id="scenarioBox" class="notice" style="display:none"></div><p id="gameQuestion"></p><div id="gameChoices"></div><p id="gameResult" aria-live="polite"></p><div class="score" id="gameScore">Điểm: 0</div><button class="primary" id="nextQuestion" style="display:none;margin-top:10px">Câu tiếp theo →</button>
+</div>
+<section class="gameboard" id="references" style="margin-top:18px"><h3>📚 Tài liệu tham khảo & nguồn học tập</h3><p class="small">Các nguồn được dùng làm cơ sở tham khảo cho phần xác thực và nội dung trò chơi an toàn số.</p><ul class="list"><li><a target="_blank" rel="noopener" href="https://github.com/vladmandic/face-api">Vlad Mandic — face-api (GitHub)</a>: thư viện nhận diện khuôn mặt trên trình duyệt, phát hiện khuôn mặt và tạo face descriptor.</li><li><a target="_blank" rel="noopener" href="https://github.com/vladmandic/face-api/blob/master/TUTORIAL.md">Face-api Tutorial</a>: hướng dẫn phát hiện khuôn mặt, landmarks và so khớp descriptor.</li><li><a target="_blank" rel="noopener" href="https://www.cisa.gov/secure-our-world">CISA — Secure Our World</a>: hướng dẫn thực hành an toàn số, mật khẩu và nhận diện phishing.</li><li><a target="_blank" rel="noopener" href="https://www.ftc.gov/business-guidance/small-businesses/cybersecurity">FTC — Cybersecurity for Small Businesses</a>: kiến thức cơ bản về bảo vệ tài khoản và thông tin.</li><li><a target="_blank" rel="noopener" href="https://www.nist.gov/itl">NIST — Information Technology Laboratory</a>: tài liệu nghiên cứu và hướng dẫn về công nghệ, bảo mật.</li></ul><p class="small">Lưu ý: FaceQuest là mô hình minh họa học tập; đối chiếu descriptor trên trình duyệt không tương đương hệ thống xác thực sinh trắc học triển khai thực tế.</p></section>
+<div class="gameboard" id="playerStats" style="margin-top:18px"><h3>🏆 Hồ sơ người chơi</h3><div class="score" id="totalScore">0 điểm</div><p id="levelName">Level 1 — Rookie</p><p id="badges">Huy hiệu: Chưa có</p></div>
+</section>
 <div class="footer">Lưu ý: demo học tập, không phải hệ thống xác thực bảo mật thực tế. Không sử dụng để bảo vệ tài khoản thật hoặc dữ liệu nhạy cảm.</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
 <script>
 const MODEL_URL='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
 const video=document.getElementById('video'), placeholder=document.getElementById('placeholder'), statusEl=document.getElementById('status');
-let stream=null, modelsReady=false, registered=null, gameScore=0;
+let stream=null, modelsReady=false, registered=null, gameScore=0, authenticated=false;
 const storeKey='facequest_descriptor_demo_v1';
+function setLockState(isLocked){document.body.classList.toggle('locked',isLocked);document.body.classList.toggle('unlocked',!isLocked);if(isLocked){document.getElementById('game').classList.remove('active');document.getElementById('gameHub').style.display='grid';document.getElementById('gameArea').style.display='none';document.getElementById('authGateNotice').style.display='block';window.scrollTo({top:0,behavior:'instant'});}}
 function say(msg,type='info'){statusEl.className='status '+type;statusEl.innerHTML=msg}
 function profile(){registered=localStorage.getItem(storeKey);document.getElementById('profile').innerHTML=registered?'<strong style="color:#7de5c4">Đã đăng ký dữ liệu khuôn mặt (trên trình duyệt này).</strong><p class="small">Để demo, descriptor được lưu cục bộ. Xóa dữ liệu trình duyệt có thể làm mất đăng ký.</p>':'Chưa có khuôn mặt đăng ký trên thiết bị này.'}
-async function loadModels(){if(modelsReady)return; say('Đang tải mô hình nhận diện. Lần đầu có thể mất một chút thời gian…');await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)]);modelsReady=true}
-async function startCamera(){try{if(!window.faceapi){say('Không tải được thư viện nhận diện. Kiểm tra Internet và tải lại trang.','bad');return}await loadModels();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});video.srcObject=stream;video.style.display='block';placeholder.style.display='none';document.getElementById('stop').disabled=false;video.onplaying=()=>{document.getElementById('enroll').disabled=false;document.getElementById('verify').disabled=false;say('Camera đã bật. Đặt khuôn mặt ngay giữa khung hình, nơi đủ sáng.','good')};}catch(e){say('Không thể bật camera. Hãy cấp quyền camera và mở trang trên localhost hoặc HTTPS. ('+e.message+')','bad')}}
-async function descriptor(){if(!video.videoWidth){say('Camera chưa sẵn sàng.','bad');return null}const det=await faceapi.detectSingleFace(video,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.5})).withFaceLandmarks().withFaceDescriptor();if(!det){say('Không tìm thấy khuôn mặt rõ ràng. Hãy đứng gần camera, đủ sáng và thử lại.','bad');return null}return Array.from(det.descriptor)}
-async function enroll(){try{if(!modelsReady){say('Mô hình chưa tải xong. Hãy bật camera lại hoặc tải lại trang.','bad');return}say('Đang kiểm tra khuôn mặt… Giữ mặt thẳng, đủ sáng và chỉ có một người trong khung hình.');const d=await descriptor();if(!d)return;localStorage.setItem(storeKey,JSON.stringify(d));profile();say('Đăng ký thành công trên trình duyệt này! Khi đăng nhập, hãy xác thực lại khuôn mặt.','good')}catch(e){say('Lỗi khi đăng ký: '+(e.message||e)+'. Hãy tải lại trang, kiểm tra Internet và bật camera lại.','bad')}}
-async function verify(){try{const saved=localStorage.getItem(storeKey);if(!saved){say('Bạn chưa đăng ký khuôn mặt. Hãy đăng ký trước.','bad');return}say('Đang đối chiếu…');const d=await descriptor();if(!d)return;const old=JSON.parse(saved);const distance=faceapi.euclideanDistance(new Float32Array(d),new Float32Array(old));if(distance<.48){say('Xác thực demo thành công (độ tương đồng đạt ngưỡng). Đã mở trò chơi bên dưới.','good');document.getElementById('game').classList.add('active');document.getElementById('game').scrollIntoView({behavior:'smooth'})}else{document.getElementById('game').classList.remove('active');say('Xác thực không khớp. Demo từ chối mở trò chơi. Nếu đây là người đã đăng ký, hãy thử lại trong điều kiện ánh sáng tốt.','bad')}}catch(e){say('Lỗi xác thực: '+(e.message||e)+'. Tải lại trang và thử lại.','bad')}}
+async function loadModels(){if(modelsReady)return;if(!window.faceapi)throw new Error('Thư viện face-api chưa tải. Hãy kiểm tra Internet rồi tải lại trang.');say('Đang tải mô hình nhận diện. Lần đầu có thể mất một chút thời gian…');await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)]);modelsReady=true}
+async function startCamera(){try{if(!window.faceapi){say('Thư viện nhận diện không tải được. Hãy kiểm tra Internet, sau đó tải lại trang.','bad');return}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('Trình duyệt chưa cho phép truy cập camera. Hãy mở website qua HTTPS hoặc localhost (không mở trực tiếp file HTML bằng file://).','bad');return}await loadModels();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});video.srcObject=stream;video.style.display='block';placeholder.style.display='none';document.getElementById('stop').disabled=false;await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error('Không thể hiển thị video camera'));});await video.play();document.getElementById('enroll').disabled=false;document.getElementById('verify').disabled=false;say('Camera đã bật. Đặt khuôn mặt ngay giữa khung hình, đủ sáng và chỉ có một người.','good')}catch(e){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;video.style.display='none';placeholder.style.display='block';document.getElementById('stop').disabled=true;document.getElementById('enroll').disabled=true;document.getElementById('verify').disabled=true;say('Không thể bật camera/tải mô hình: '+(e.message||e)+'. Hãy kiểm tra Internet, quyền camera và mở trang qua HTTPS hoặc localhost.','bad')}}
+async function descriptor(){if(!video.videoWidth||!video.videoHeight){say('Camera chưa sẵn sàng. Hãy bật camera và đợi video hiện rõ.','bad');return null}const det=await faceapi.detectSingleFace(video,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.45})).withFaceLandmarks().withFaceDescriptor();if(!det){say('Không tìm thấy khuôn mặt rõ ràng. Hãy đứng gần camera, nhìn thẳng, đủ sáng và thử lại.','bad');return null}return Array.from(det.descriptor)}
+async function enroll(){try{if(!modelsReady){say('Mô hình chưa tải xong. Hãy bật camera lại hoặc tải lại trang.','bad');return}say('Đang kiểm tra khuôn mặt… Giữ mặt thẳng, đủ sáng và chỉ có một người trong khung hình.');const d=await descriptor();if(!d)return;localStorage.setItem(storeKey,JSON.stringify(d));profile();authenticated=false;setLockState(true);document.getElementById('game').classList.remove('active');document.getElementById('authGateNotice').style.display='block';say('Đăng ký thành công trên trình duyệt này! Hãy xác thực để mở khóa trò chơi.','good')}catch(e){say('Lỗi khi đăng ký: '+(e.message||e)+'. Hãy tải lại trang, kiểm tra Internet và bật camera lại.','bad')}}
+async function verify(){try{const saved=localStorage.getItem(storeKey);if(!saved){say('Bạn chưa đăng ký khuôn mặt. Hãy đăng ký trước.','bad');return}say('Đang đối chiếu…');const d=await descriptor();if(!d)return;const old=JSON.parse(saved);const distance=faceapi.euclideanDistance(new Float32Array(d),new Float32Array(old));if(distance<.48){authenticated=true;setLockState(false);say('Xác thực demo thành công (độ tương đồng đạt ngưỡng). Đã mở trò chơi bên dưới.','good');document.getElementById('game').classList.add('active');document.getElementById('authGateNotice').style.display='none';document.getElementById('game').scrollIntoView({behavior:'smooth'})}else{authenticated=false;setLockState(true);document.getElementById('game').classList.remove('active');document.getElementById('authGateNotice').style.display='block';say('Xác thực không khớp. Demo từ chối mở trò chơi. Nếu đây là người đã đăng ký, hãy thử lại trong điều kiện ánh sáng tốt.','bad')}}catch(e){say('Lỗi xác thực: '+(e.message||e)+'. Tải lại trang và thử lại.','bad')}}
 function stop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;video.style.display='none';placeholder.style.display='block';document.getElementById('stop').disabled=true;document.getElementById('enroll').disabled=true;document.getElementById('verify').disabled=true;say('Camera đã tắt.','info')}
-document.getElementById('start').onclick=startCamera;document.getElementById('enroll').onclick=enroll;document.getElementById('verify').onclick=verify;document.getElementById('stop').onclick=stop;document.getElementById('delete').onclick=()=>{localStorage.removeItem(storeKey);profile();document.getElementById('game').classList.remove('active');say('Đã xóa dữ liệu đăng ký trong trình duyệt này.','info')};
-document.querySelectorAll('.answer').forEach(b=>b.onclick=()=>{const result=document.getElementById('gameResult');if(b.dataset.correct==='1'){gameScore++;result.textContent='✅ Chính xác! OTP là mã bí mật, không chia sẻ.';result.style.color='#7de5c4'}else{result.textContent='⚠️ Không an toàn. Không chia sẻ OTP; kiểm tra qua kênh chính thức.';result.style.color='#ff9aa9'}document.getElementById('gameScore').textContent='Điểm mini-game: '+gameScore;b.parentElement.querySelectorAll('.answer').forEach(x=>x.disabled=true)});
+document.getElementById('start').onclick=startCamera;document.getElementById('enroll').onclick=enroll;document.getElementById('verify').onclick=verify;document.getElementById('stop').onclick=stop;document.getElementById('delete').onclick=()=>{localStorage.removeItem(storeKey);authenticated=false;setLockState(true);profile();document.getElementById('game').classList.remove('active');document.getElementById('authGateNotice').style.display='block';say('Đã xóa dữ liệu đăng ký trong trình duyệt này.','info')};
+const games={
+phishing:{title:'🎯 Phishing Hunter — Thợ săn lừa đảo',questions:[
+{scenario:'Tình huống 1 • Email khẩn cấp: Bạn nhận email có logo trường học, thông báo tài khoản học sinh sẽ bị khóa trong 10 phút và yêu cầu bấm link để đăng nhập.',q:'Bạn sẽ xử lý email này thế nào?',a:['Bấm link và đăng nhập để tránh bị khóa','Không bấm link; kiểm tra thông báo qua website/kênh chính thức của trường','Chuyển email cho các bạn cùng lớp để họ đăng nhập'],c:1,why:'Không làm theo lời thúc giục trong email. Kiểm tra địa chỉ người gửi và truy cập kênh chính thức bằng cách tự nhập địa chỉ; có thể báo giáo viên hoặc bộ phận IT.'},
+{scenario:'Tình huống 2 • Tin nhắn trúng thưởng: Một tài khoản lạ báo bạn trúng điện thoại và yêu cầu chuyển khoản phí vận chuyển trước.',q:'Bước giải quyết an toàn nhất là gì?',a:['Chuyển phí nhỏ để nhận quà','Gửi số căn cước để họ xác minh','Không chuyển tiền hay gửi dữ liệu; xác minh chương trình từ nguồn chính thức'],c:2,why:'Quà tặng bất ngờ kèm phí hoặc yêu cầu dữ liệu là dấu hiệu đáng nghi. Không cung cấp thông tin, lưu lại bằng chứng và báo cáo tài khoản.'},
+{scenario:'Tình huống 3 • Link giả mạo: Bạn thấy đường link đăng nhập mạng xã hội có tên gần giống trang thật nhưng thêm ký tự lạ.',q:'Bạn nên làm gì tiếp theo?',a:['Đăng nhập thử vì giao diện giống thật','Đóng trang, không nhập dữ liệu và tự mở ứng dụng/trang chính thức','Nhập email trước để xem có lỗi không'],c:1,why:'Giao diện có thể bị sao chép. Kiểm tra tên miền và không nhập thông tin vào trang đáng ngờ.'}]},
+password:{title:'🔐 Password Fortress — Pháo đài mật khẩu',questions:[
+{scenario:'Tình huống 1 • Tạo tài khoản học tập: Bạn cần tạo tài khoản mới và đang cân nhắc dùng ngày sinh làm mật khẩu.',q:'Bạn chọn cách nào?',a:['Dùng ngày sinh dễ nhớ','Dùng cụm mật khẩu dài, độc đáo và không dùng lại ở tài khoản khác','Dùng 12345678'],c:1,why:'Mật khẩu dài, khó đoán và riêng biệt cho mỗi tài khoản giúp giảm rủi ro khi một dịch vụ bị lộ dữ liệu.'},
+{scenario:'Tình huống 2 • Mật khẩu bị lộ: Bạn nhận cảnh báo tài khoản có đăng nhập bất thường, đồng thời phát hiện đã dùng cùng mật khẩu ở nhiều nơi.',q:'Bạn cần ưu tiên giải quyết ra sao?',a:['Đổi mật khẩu từ thiết bị an toàn, tạo mật khẩu riêng và kiểm tra phiên đăng nhập','Chỉ đổi tên tài khoản','Gửi mật khẩu cho bạn thân giữ hộ'],c:0,why:'Đổi mật khẩu bị ảnh hưởng, không tái sử dụng, đăng xuất phiên lạ và bật xác thực đa yếu tố nếu có.'},
+{scenario:'Tình huống 3 • Nhờ hỗ trợ: Một người tự xưng là nhân viên kỹ thuật nhắn riêng xin mật khẩu để sửa tài khoản.',q:'Bạn phản hồi thế nào?',a:['Gửi mật khẩu vì họ có vẻ chuyên nghiệp','Gửi mật khẩu tạm thời','Không chia sẻ mật khẩu; liên hệ bộ phận hỗ trợ qua kênh chính thức'],c:2,why:'Nhân viên hỗ trợ không cần bạn tiết lộ mật khẩu. Không chia sẻ bí mật đăng nhập và kiểm tra danh tính qua kênh đáng tin cậy.'}]},
+privacy:{title:'🕵️ Digital Detective — Thám tử dữ liệu',questions:[
+{scenario:'Tình huống 1 • Bài đăng công khai: Bạn chuẩn bị đăng ảnh thẻ học sinh có tên, mã học sinh và ngày sinh lên mạng xã hội.',q:'Bạn cần làm gì trước khi đăng?',a:['Đăng nguyên ảnh để bạn bè nhận diện','Che các dữ liệu nhạy cảm hoặc không đăng ảnh, cân nhắc phạm vi chia sẻ','Đăng kèm số điện thoại'],c:1,why:'Thẻ và giấy tờ có thể tiết lộ dữ liệu cá nhân. Hạn chế chia sẻ, che thông tin và kiểm tra người có thể xem bài.'},
+{scenario:'Tình huống 2 • Ứng dụng xin quyền: Một ứng dụng chỉnh ảnh yêu cầu quyền truy cập danh bạ, vị trí và microphone dù bạn chỉ cần chỉnh ảnh.',q:'Cách xử lý hợp lý?',a:['Cấp toàn bộ quyền để ứng dụng chạy','Cấp quyền không cần thiết cho nhanh','Từ chối quyền không liên quan, kiểm tra cài đặt quyền riêng tư hoặc chọn ứng dụng khác'],c:2,why:'Chỉ cấp quyền cần thiết cho chức năng bạn sử dụng; có thể thu hồi quyền trong cài đặt thiết bị.'},
+{scenario:'Tình huống 3 • Tin đồn trên mạng: Một bài đăng khẳng định có sự kiện nguy hiểm tại trường, nhưng không dẫn nguồn và được chia sẻ rất nhiều.',q:'Bạn nên xác minh thế nào?',a:['Chia sẻ ngay để cảnh báo','Kiểm tra thông báo từ trường/cơ quan đáng tin, đối chiếu nhiều nguồn trước khi chia sẻ','Tin vì nhiều người bình luận'],c:1,why:'Lượt chia sẻ không chứng minh thông tin đúng. Kiểm tra nguồn, ngày đăng và thông báo chính thức; tránh lan truyền tin chưa xác minh.'}]},
+otp:{title:'📲 OTP Guardian — Người bảo vệ mã OTP',questions:[
+{scenario:'Tình huống 1 • Cuộc gọi giả danh ngân hàng: Người gọi nói tài khoản gặp sự cố và yêu cầu bạn đọc mã OTP vừa gửi.',q:'Bạn xử lý cuộc gọi thế nào?',a:['Đọc mã để họ kiểm tra','Không tiết lộ OTP; kết thúc cuộc gọi và tự liên hệ ngân hàng qua số/kênh chính thức','Gửi ảnh tin nhắn OTP'],c:1,why:'OTP là mã bí mật. Không chia sẻ với người gọi; liên hệ ngân hàng qua kênh chính thức nếu nghi có sự cố.'},
+{scenario:'Tình huống 2 • OTP bất ngờ: Bạn nhận mã xác minh dù không đăng nhập hay giao dịch.',q:'Bạn nên làm gì?',a:['Gửi mã cho người nhắn hỏi','Đăng mã lên nhóm để hỏi','Không chia sẻ mã; kiểm tra tài khoản, đổi mật khẩu nếu cần và liên hệ dịch vụ chính thức'],c:2,why:'Có thể ai đó đang thử truy cập tài khoản. Không chia sẻ mã, kiểm tra hoạt động và bảo vệ tài khoản.'},
+{scenario:'Tình huống 3 • Bạn bè nhờ mã: Bạn nhận tin nhắn từ tài khoản bạn bè nói cần mã xác minh gửi nhầm vào điện thoại bạn.',q:'Bước giải quyết tốt nhất?',a:['Gửi mã ngay vì là bạn bè','Xác minh trực tiếp qua kênh khác; không chuyển OTP','Gửi mã nhưng yêu cầu trả lại'],c:1,why:'Tài khoản bạn bè có thể bị chiếm quyền. Mã xác minh không nên chuyển cho người khác.'}]},
+escape:{title:'🚪 Cyber Escape — Thoát hiểm số',questions:[
+{scenario:'Cửa 1 • Máy tính thư viện: Một cửa sổ bật lên báo máy nhiễm virus, yêu cầu tải công cụ từ một trang lạ.',q:'Bạn chọn hành động nào để vượt qua?',a:['Tải ngay công cụ được quảng cáo','Không tải từ pop-up; đóng cửa sổ và kiểm tra bằng công cụ bảo vệ/IT đáng tin cậy','Nhập thông tin tài khoản vào pop-up'],c:1,why:'Pop-up có thể là quảng cáo độc hại. Tránh tải phần mềm từ nguồn lạ và nhờ bộ phận IT hoặc dùng công cụ bảo vệ đáng tin.'},
+{scenario:'Cửa 2 • Cập nhật phần mềm: Thiết bị báo cần cập nhật, nhưng bạn cũng nhận được một link cập nhật qua tin nhắn.',q:'Bạn chọn đường đi an toàn?',a:['Tải từ link tin nhắn','Tắt bảo vệ thiết bị','Cập nhật qua cài đặt hệ thống hoặc nguồn chính thức'],c:2,why:'Cập nhật từ nguồn chính thức giúp tránh phần mềm giả mạo và sửa lỗi bảo mật.'},
+{scenario:'Cửa 3 • Tài khoản bị chiếm: Bạn phát hiện tài khoản có phiên đăng nhập lạ và bài đăng không phải do bạn tạo.',q:'Bạn nên ưu tiên xử lý thế nào?',a:['Dùng thiết bị an toàn đổi mật khẩu, đăng xuất phiên lạ, bật MFA và báo nền tảng','Để nguyên vì có thể tự hết','Gửi mật khẩu cho người hứa lấy lại tài khoản'],c:0,why:'Khôi phục quyền kiểm soát từ thiết bị an toàn, loại bỏ phiên lạ, bật xác thực đa yếu tố và báo cáo sự cố.'}]}
+};
+let totalScoreValue=0,badgesEarned=[],currentGame=null,qIndex=0,gameScoreValue=0,answered=false;
+function updateStats(){
+document.getElementById('totalScore').textContent=totalScoreValue+' điểm';
+let level=totalScoreValue>=3000?'Level 4 — Cyber Legend':totalScoreValue>=1500?'Level 3 — Guardian':totalScoreValue>=500?'Level 2 — Defender':'Level 1 — Rookie';
+document.getElementById('levelName').textContent=level;
+document.getElementById('badges').textContent='Huy hiệu: '+(badgesEarned.length?badgesEarned.join(' • '):'Chưa có');
+}
+function openGame(id){
+if(!authenticated){setLockState(true);say('🔒 Bạn cần xác thực khuôn mặt thành công trước khi chơi.','bad');return}
+currentGame=id;qIndex=0;gameScoreValue=0;
+document.getElementById('gameHub').style.display='none';document.getElementById('gameArea').style.display='block';
+document.getElementById('gameTitle').textContent=games[id].title;renderQuestion();
+}
+function renderQuestion(){
+const g=games[currentGame],q=g.questions[qIndex];answered=false;
+document.getElementById('gameProgress').textContent='Câu '+(qIndex+1)+'/'+g.questions.length;
+const sb=document.getElementById('scenarioBox');sb.style.display=q.scenario?'block':'none';sb.textContent=q.scenario||'';
+document.getElementById('gameQuestion').textContent=q.q;
+document.getElementById('gameChoices').innerHTML='';
+document.getElementById('gameResult').textContent='';
+document.getElementById('nextQuestion').style.display='none';
+q.a.forEach((ans,i)=>{const b=document.createElement('button');b.className='choice';b.textContent=ans;b.onclick=()=>answer(i);document.getElementById('gameChoices').appendChild(b)});
+document.getElementById('gameScore').textContent='Điểm trò chơi: '+gameScoreValue;
+}
+function answer(i){
+if(answered)return;answered=true;
+const q=games[currentGame].questions[qIndex],correct=i===q.c;
+document.querySelectorAll('#gameChoices .choice').forEach((b,j)=>{b.disabled=true;if(j===q.c)b.style.borderColor='#7de5c4';if(j===i&&!correct)b.style.borderColor='#ff9aa9'});
+const result=document.getElementById('gameResult');result.textContent=(correct?'✅ Lựa chọn phù hợp! ':'❌ Chưa phù hợp. ')+(correct?'Cách giải quyết: ':'Gợi ý xử lý an toàn: ')+q.why;result.style.color=correct?'#7de5c4':'#ff9aa9';
+if(correct){gameScoreValue+=100;totalScoreValue+=100}
+document.getElementById('gameScore').textContent='Điểm trò chơi: '+gameScoreValue;updateStats();
+const next=document.getElementById('nextQuestion');next.style.display='inline-block';next.textContent=qIndex===g.questions.length-1?'Hoàn thành trò chơi':'Câu tiếp theo →';
+}
+document.getElementById('nextQuestion').onclick=()=>{
+if(qIndex<games[currentGame].questions.length-1){qIndex++;renderQuestion()}
+else{if(!badgesEarned.includes(games[currentGame].title))badgesEarned.push(games[currentGame].title+' 🏅');document.getElementById('gameQuestion').textContent='🎉 Hoàn thành thử thách!';document.getElementById('gameChoices').innerHTML='';document.getElementById('gameResult').textContent='Bạn đạt '+gameScoreValue+' điểm trong trò chơi này. Hãy chọn trò khác để tiếp tục!';document.getElementById('nextQuestion').style.display='none';updateStats();}
+};
+document.querySelectorAll('.launchGame').forEach(b=>b.onclick=()=>openGame(b.dataset.game));
+document.getElementById('backHub').onclick=()=>{document.getElementById('gameArea').style.display='none';document.getElementById('gameHub').style.display='grid';};
+updateStats();
 profile();
+setLockState(true);
 </script>
 </body></html>
